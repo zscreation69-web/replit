@@ -1,0 +1,56 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "s6X61tXfIH4exvb3Zlcyr"
+uri = "file://attached_assets/hero-apple.png"
+type = "image"
+title = "iPhone 16 Pro Max hero"
+
+[[generated]]
+id = "L5n_eUjPkNWkrueJfm_mN"
+uri = "file://attached_assets/hero-samsung.png"
+type = "image"
+title = "Samsung S24 Ultra hero"
+
+[[generated]]
+id = "Dxb66VdH8frrzS4Qfh3S6"
+uri = "file://attached_assets/hero-oneplus.png"
+type = "image"
+title = "OnePlus 13 hero"
+
+[[generated]]
+id = "MGkT_rbDsR1aevELydLEE"
+uri = "file://attached_assets/offer-tradein.png"
+type = "image"
+title = "Trade-in Offer background"
+
+[[generated]]
+id = "B0D7azGw7KMBVacJMhlvy"
+uri = "file://attached_assets/product-iphone16.png"
+type = "image"
+title = "iPhone 16 Pro product"
+
+[[generated]]
+id = "fjjJ0lewU41tflmSP0eh0"
+uri = "file://attached_assets/product-s24ultra.png"
+type = "image"
+title = "Samsung S24 Ultra product"
+
+[[generated]]
+id = "VQKKQngKZ8Dby-r0FEc3G"
+uri = "file://attached_assets/product-pixel9.png"
+type = "image"
+title = "Google Pixel 9 product"
+
+[[generated]]
+id = "a6I81AGmBE1PlkvhKeCv0"
+uri = "file://attached_assets/product-oneplus13.png"
+type = "image"
+title = "OnePlus 13 product"
+
+[[generated]]
+id = "dnN8-endCsnxt-Q5ga9mT"
+uri = "file://attached_assets/product-xiaomi14.png"
+type = "image"
+title = "Xiaomi 14 product"

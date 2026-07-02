@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "I-TUNES – The Mobile Experts"
+version = "1.0.0"
+id = "artifacts/itunes-mobile"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21279
+
+[services.development]
+run = "pnpm --filter @workspace/itunes-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/itunes-mobile", "run", "build" ]
+publicDir = "artifacts/itunes-mobile/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21279"
+BASE_PATH = "/"
