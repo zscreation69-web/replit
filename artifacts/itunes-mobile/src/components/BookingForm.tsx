@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -79,6 +79,17 @@ export function BookingForm() {
 
   const selectedProductId = form.watch("productId");
   const selectedProduct = products.find((p) => p.id === selectedProductId);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const { productId } = (e as CustomEvent).detail;
+      form.setValue("productId", productId);
+      form.setValue("color", "");
+      form.setValue("storage", "");
+    };
+    window.addEventListener("itunes:book-product", handler);
+    return () => window.removeEventListener("itunes:book-product", handler);
+  }, [form]);
 
   const handleSameAsMobileChange = (checked: boolean) => {
     form.setValue("sameAsMobile", checked);

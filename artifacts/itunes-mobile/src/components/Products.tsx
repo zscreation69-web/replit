@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Star, ShoppingBag, X, ChevronRight, Info } from "lucide-react";
+import { Search, Star, X, ChevronRight, Info, ShoppingCart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -72,56 +72,82 @@ export function Products() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="group glass-card rounded-2xl p-5 flex flex-col hover:-translate-y-2 hover:shadow-[0_10px_30px_rgba(0,180,255,0.15)] border-white/5 hover:border-primary/30 transition-all duration-300"
+                className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_10px_40px_rgba(0,180,255,0.2)] min-h-[420px] flex flex-col justify-end"
               >
-                <div className="relative w-full aspect-square mb-6 overflow-hidden rounded-xl bg-gradient-to-b from-white/5 to-transparent flex items-center justify-center p-4">
-                  <Badge className="absolute top-2 left-2 bg-primary/20 text-primary border-primary/20 backdrop-blur-md">
+                {/* Background image */}
+                <img
+                  src={product.image}
+                  alt={product.model}
+                  className="absolute inset-0 w-full h-full object-cover object-center scale-100 group-hover:scale-110 transition-transform duration-700"
+                />
+
+                {/* Gradient overlay — dark at bottom, transparent at top */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 group-hover:from-black/98 transition-all duration-300" />
+
+                {/* Top badges */}
+                <div className="absolute top-3 left-3 right-3 flex justify-between z-10">
+                  <Badge className="bg-primary/30 text-primary border-primary/30 backdrop-blur-md text-xs">
                     {product.discount}% OFF
                   </Badge>
                   {product.availability !== 'In Stock' && (
-                    <Badge variant="outline" className="absolute top-2 right-2 border-orange-500/50 text-orange-400 bg-orange-500/10 backdrop-blur-md">
+                    <Badge variant="outline" className="border-orange-500/50 text-orange-400 bg-orange-500/10 backdrop-blur-md text-xs">
                       {product.availability}
                     </Badge>
                   )}
-                  <img 
-                    src={product.image} 
-                    alt={product.model} 
-                    className="w-full h-full object-contain drop-shadow-xl group-hover:scale-110 transition-transform duration-500"
-                  />
                 </div>
 
-                <div className="flex-1 flex flex-col">
-                  <div className="flex items-center gap-1 mb-2">
-                    <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
-                    <span className="text-sm font-medium">{product.rating}</span>
-                    <span className="text-xs text-muted-foreground">({product.reviewCount})</span>
-                  </div>
-                  
-                  <div className="text-xs text-primary font-bold uppercase tracking-wider mb-1">{product.brand}</div>
-                  <h3 className="text-xl font-bold mb-2 line-clamp-1">{product.model}</h3>
-                  
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="text-xs px-2 py-1 rounded bg-white/5 text-muted-foreground">{product.ram}</span>
-                    <span className="text-xs px-2 py-1 rounded bg-white/5 text-muted-foreground">{product.storage.split(',')[0]}</span>
+                {/* Info button top-right */}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="absolute top-3 right-3 z-10 rounded-full bg-black/40 hover:bg-primary/20 hover:text-primary border border-white/15 backdrop-blur-md"
+                  style={{ display: product.availability !== 'In Stock' ? 'none' : undefined }}
+                  onClick={() => setSelectedProduct(product)}
+                >
+                  <Info className="w-4 h-4" />
+                </Button>
+
+                {/* Card content — sits at bottom over gradient */}
+                <div className="relative z-10 p-5 backdrop-blur-[2px]">
+                  <div className="flex items-center gap-1 mb-1">
+                    <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm font-medium text-white">{product.rating}</span>
+                    <span className="text-xs text-white/50">({product.reviewCount})</span>
                   </div>
 
-                  <div className="mt-auto pt-4 flex items-center justify-between border-t border-white/10">
-                    <div>
-                      <div className="text-xs text-muted-foreground line-through">₹{product.originalPrice.toLocaleString('en-IN')}</div>
-                      <div className="text-lg font-bold text-gradient">₹{product.price.toLocaleString('en-IN')}</div>
-                    </div>
-                    
-                    <div className="flex gap-2">
-                      <Button size="icon" variant="ghost" className="rounded-full hover:bg-white/10 hover:text-primary border border-white/10" onClick={() => setSelectedProduct(product)}>
-                        <Info className="w-4 h-4" />
-                      </Button>
-                      <Button size="icon" className="rounded-full bg-white text-black hover:bg-gray-200" onClick={() => {
-                        document.getElementById("book-now")?.scrollIntoView({ behavior: "smooth" });
-                      }}>
-                        <ShoppingBag className="w-4 h-4" />
-                      </Button>
-                    </div>
+                  <div className="text-xs text-primary font-bold uppercase tracking-widest mb-0.5">{product.brand}</div>
+                  <h3 className="text-lg font-bold text-white mb-2 line-clamp-1">{product.model}</h3>
+
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">{product.ram}</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">{product.storage.split(',')[0]}</span>
                   </div>
+
+                  <div className="flex items-end justify-between mb-3">
+                    <div>
+                      <div className="text-xs text-white/40 line-through">₹{product.originalPrice.toLocaleString('en-IN')}</div>
+                      <div className="text-xl font-bold text-gradient">₹{product.price.toLocaleString('en-IN')}</div>
+                    </div>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="rounded-full bg-white/10 hover:bg-primary/20 hover:text-primary border border-white/15 backdrop-blur-md"
+                      onClick={() => setSelectedProduct(product)}
+                    >
+                      <Info className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  <Button
+                    className="w-full h-10 font-bold rounded-xl bg-primary hover:bg-primary/80 text-white shadow-[0_0_15px_rgba(0,180,255,0.3)] hover:shadow-[0_0_25px_rgba(0,180,255,0.5)] transition-all"
+                    onClick={() => {
+                      window.dispatchEvent(new CustomEvent('itunes:book-product', { detail: { productId: product.id } }));
+                      setTimeout(() => document.getElementById("book-now")?.scrollIntoView({ behavior: "smooth" }), 50);
+                    }}
+                  >
+                    <ShoppingCart className="w-4 h-4 mr-2" />
+                    Buy Now
+                  </Button>
                 </div>
               </motion.div>
             ))}
