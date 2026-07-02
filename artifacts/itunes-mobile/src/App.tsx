@@ -72,7 +72,7 @@ function OffersSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="relative rounded-3xl overflow-hidden aspect-[16/9] md:aspect-auto md:h-[400px] group cursor-pointer border border-white/10">
             <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent z-10" />
-            <img src="../../attached_assets/offer-tradein.png" alt="Trade-in Offer" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60" />
+            <img src="/images/offer-tradein.png" alt="Trade-in Offer" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60" />
             <div className="absolute inset-0 z-20 flex flex-col justify-center p-8 md:p-12">
               <Badge className="w-fit mb-4 bg-primary/20 text-primary border-none">Exchange Bonus</Badge>
               <h3 className="text-3xl md:text-4xl font-bold text-white mb-4">Up to ₹10,000<br/>Extra Off</h3>
@@ -238,7 +238,7 @@ export default function App() {
     const timer = setTimeout(() => {
       setLoading(false);
       document.body.style.overflow = "auto";
-    }, 2500);
+    }, 1200);
     return () => {
       clearTimeout(timer);
       document.body.style.overflow = "auto";

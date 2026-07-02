@@ -8,7 +8,7 @@ const slides = [
     brand: "Apple",
     model: "iPhone 16 Pro Max",
     price: "₹1,34,900",
-    image: "../../attached_assets/hero-apple.png",
+    image: "/images/hero-apple.png",
     tagline: "Titanium. So strong. So light. So Pro.",
   },
   {
@@ -16,7 +16,7 @@ const slides = [
     brand: "Samsung",
     model: "Galaxy S24 Ultra",
     price: "₹1,19,999",
-    image: "../../attached_assets/hero-samsung.png",
+    image: "/images/hero-samsung.png",
     tagline: "Galaxy AI is here",
   },
   {
@@ -24,7 +24,7 @@ const slides = [
     brand: "OnePlus",
     model: "OnePlus 13",
     price: "₹64,999",
-    image: "../../attached_assets/hero-oneplus.png",
+    image: "/images/hero-oneplus.png",
     tagline: "Smooth Beyond Belief",
   },
 ];
