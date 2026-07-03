@@ -2,13 +2,11 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { format } from "date-fns";
-import { CalendarIcon, Loader2, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -25,13 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { cn } from "@/lib/utils";
 import { products } from "../data/products";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
@@ -41,14 +32,11 @@ const formSchema = z.object({
   whatsappNumber: z.string().regex(/^[0-9]{10}$/, "Must be a valid 10-digit number."),
   sameAsMobile: z.boolean().default(false),
   email: z.string().email("Must be a valid email.").optional().or(z.literal("")),
-  address: z.string().min(5, "Address is required."),
+  address: z.string().optional().or(z.literal("")),
   productId: z.string().min(1, "Please select a phone."),
   color: z.string().min(1, "Please select a color."),
   storage: z.string().min(1, "Please select storage variant."),
   quantity: z.coerce.number().min(1).max(5),
-  date: z.date({
-    required_error: "Please select a preferred date.",
-  }),
   paymentMethod: z.enum(["store", "cod"], {
     required_error: "Please select a payment method.",
   }),
@@ -83,9 +71,15 @@ export function BookingForm() {
   useEffect(() => {
     const handler = (e: Event) => {
       const { productId } = (e as CustomEvent).detail;
-      form.setValue("productId", productId);
-      form.setValue("color", "");
-      form.setValue("storage", "");
+      const product = products.find((p) => p.id === productId);
+      form.setValue("productId", productId, { shouldValidate: true });
+      // Auto-fill first available colour and storage
+      if (product) {
+        const firstColor = product.colors[0] ?? "";
+        const firstStorage = product.storage.split(",")[0]?.trim() ?? "";
+        form.setValue("color", firstColor, { shouldValidate: true });
+        form.setValue("storage", firstStorage, { shouldValidate: true });
+      }
     };
     window.addEventListener("itunes:book-product", handler);
     return () => window.removeEventListener("itunes:book-product", handler);
@@ -102,9 +96,7 @@ export function BookingForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    // Simulate network request
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    
     const bookingId = `IT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
     setSuccessData({ ...values, bookingId, product: selectedProduct });
     setIsSubmitting(false);
@@ -113,8 +105,21 @@ export function BookingForm() {
 
   const generateWhatsAppLink = () => {
     if (!successData) return "#";
-    const text = `Hi I-TUNES! I've placed a booking on your website.\n\n*Booking ID:* ${successData.bookingId}\n*Product:* ${successData.product.brand} ${successData.product.model}\n*Variant:* ${successData.storage}, ${successData.color}\n*Quantity:* ${successData.quantity}\n*Name:* ${successData.fullName}\n*Payment:* ${successData.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Pay at Store'}\n\nPlease confirm my booking!`;
-    return `https://wa.me/919876543210?text=${encodeURIComponent(text)}`;
+    const lines = [
+      `Hi I-TUNES! I've placed a booking on your website.`,
+      ``,
+      `*Booking ID:* ${successData.bookingId}`,
+      `*Product:* ${successData.product?.brand} ${successData.product?.model}`,
+      `*Variant:* ${successData.storage}, ${successData.color}`,
+      `*Quantity:* ${successData.quantity}`,
+      `*Name:* ${successData.fullName}`,
+      `*Mobile:* ${successData.mobileNumber}`,
+      successData.address ? `*Address:* ${successData.address}` : null,
+      `*Payment:* ${successData.paymentMethod === "cod" ? "Cash on Delivery" : "Pay at Store"}`,
+      ``,
+      `Please confirm my booking!`,
+    ].filter(Boolean).join("\n");
+    return `https://wa.me/919876543210?text=${encodeURIComponent(lines)}`;
   };
 
   return (
@@ -123,23 +128,22 @@ export function BookingForm() {
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-5xl font-bold mb-4 text-white">Book Your Device</h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Reserve your premium smartphone today and pick it up from our store or get it delivered to your doorstep. No upfront payment required.
+            Reserve your premium smartphone today and pick it up from our store or get it delivered. No upfront payment required.
           </p>
         </div>
 
         <div className="glass-card p-6 md:p-10 rounded-2xl relative overflow-hidden">
-          {/* Decorative glows */}
           <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-primary/10 blur-[100px] rounded-full pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-[200px] h-[200px] bg-accent/10 blur-[80px] rounded-full pointer-events-none" />
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 relative z-10">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                {/* Personal Details */}
+
+                {/* Left — Personal Details */}
                 <div className="space-y-6">
                   <h3 className="text-xl font-semibold border-b border-white/10 pb-2">Personal Details</h3>
-                  
+
                   <FormField control={form.control} name="fullName" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Full Name <span className="text-destructive">*</span></FormLabel>
@@ -185,25 +189,29 @@ export function BookingForm() {
 
                   <FormField control={form.control} name="address" render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Address / City <span className="text-destructive">*</span></FormLabel>
-                      <FormControl><Textarea placeholder="Enter your full address" className="bg-background/50 border-white/10 focus:border-primary resize-none" {...field} /></FormControl>
+                      <FormLabel>Full Address / City</FormLabel>
+                      <FormControl><Textarea placeholder="Enter your address (optional)" className="bg-background/50 border-white/10 focus:border-primary resize-none" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
                 </div>
 
-                {/* Product Details */}
+                {/* Right — Product Details */}
                 <div className="space-y-6">
                   <h3 className="text-xl font-semibold border-b border-white/10 pb-2">Product Details</h3>
 
                   <FormField control={form.control} name="productId" render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Select Phone <span className="text-destructive">*</span></FormLabel>
-                      <Select onValueChange={(val) => {
-                        field.onChange(val);
-                        form.setValue("color", "");
-                        form.setValue("storage", "");
-                      }} defaultValue={field.value}>
+                      <FormLabel>Selected Phone <span className="text-destructive">*</span></FormLabel>
+                      <Select
+                        onValueChange={(val) => {
+                          field.onChange(val);
+                          const p = products.find((x) => x.id === val);
+                          form.setValue("color", p?.colors[0] ?? "", { shouldValidate: true });
+                          form.setValue("storage", p?.storage.split(",")[0]?.trim() ?? "", { shouldValidate: true });
+                        }}
+                        value={field.value}
+                      >
                         <FormControl>
                           <SelectTrigger className="bg-background/50 border-white/10 focus:border-primary">
                             <SelectValue placeholder="Choose a model" />
@@ -221,11 +229,28 @@ export function BookingForm() {
                     </FormItem>
                   )} />
 
+                  {/* Show product mini card when selected */}
+                  {selectedProduct && (
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-primary/10 border border-primary/20">
+                      <img
+                        src={selectedProduct.image}
+                        alt={selectedProduct.model}
+                        className="w-14 h-14 object-cover rounded-lg bg-black/30 shrink-0"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-xs text-primary font-bold uppercase">{selectedProduct.brand}</p>
+                        <p className="text-white font-semibold truncate">{selectedProduct.model}</p>
+                        <p className="text-sm text-muted-foreground">₹{selectedProduct.price.toLocaleString("en-IN")}</p>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="color" render={({ field }) => (
                       <FormItem>
                         <FormLabel>Colour <span className="text-destructive">*</span></FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} disabled={!selectedProduct}>
+                        <Select onValueChange={field.onChange} value={field.value || undefined} disabled={!selectedProduct}>
                           <FormControl>
                             <SelectTrigger className="bg-background/50 border-white/10 focus:border-primary">
                               <SelectValue placeholder="Select Color" />
@@ -244,7 +269,7 @@ export function BookingForm() {
                     <FormField control={form.control} name="storage" render={({ field }) => (
                       <FormItem>
                         <FormLabel>Storage <span className="text-destructive">*</span></FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} disabled={!selectedProduct}>
+                        <Select onValueChange={field.onChange} value={field.value || undefined} disabled={!selectedProduct}>
                           <FormControl>
                             <SelectTrigger className="bg-background/50 border-white/10 focus:border-primary">
                               <SelectValue placeholder="Select Variant" />
@@ -261,48 +286,19 @@ export function BookingForm() {
                     )} />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control} name="quantity" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Quantity</FormLabel>
-                        <FormControl><Input type="number" min={1} max={5} className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-
-                    <FormField control={form.control} name="date" render={({ field }) => (
-                      <FormItem className="flex flex-col pt-2">
-                        <FormLabel>Preferred Date <span className="text-destructive">*</span></FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button variant={"outline"} className={cn("pl-3 text-left font-normal bg-background/50 border-white/10 focus:border-primary h-10", !field.value && "text-muted-foreground")}>
-                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0 bg-card border-white/10" align="start">
-                            <Calendar
-                              mode="single"
-                              selected={field.value}
-                              onSelect={field.onChange}
-                              disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
-                              initialFocus
-                              className="bg-card text-white pointer-events-auto"
-                            />
-                          </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                  </div>
+                  <FormField control={form.control} name="quantity" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Quantity</FormLabel>
+                      <FormControl><Input type="number" min={1} max={5} className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
 
                   <FormField control={form.control} name="paymentMethod" render={({ field }) => (
                     <FormItem className="space-y-3">
                       <FormLabel>Payment Method <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                        <RadioGroup onValueChange={field.onChange} value={field.value} className="flex flex-col space-y-1">
                           <FormItem className="flex items-center space-x-3 space-y-0 p-3 rounded-lg border border-white/5 bg-background/30 cursor-pointer hover:bg-background/50 transition-colors">
                             <FormControl><RadioGroupItem value="store" /></FormControl>
                             <FormLabel className="font-normal cursor-pointer w-full">Pay at Store (Pickup)</FormLabel>
@@ -317,15 +313,20 @@ export function BookingForm() {
                     </FormItem>
                   )} />
 
+                  <FormField control={form.control} name="remarks" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Remarks / Special Instructions</FormLabel>
+                      <FormControl><Textarea placeholder="Any special requests or questions..." className="bg-background/50 border-white/10 focus:border-primary resize-none" rows={2} {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
                 </div>
               </div>
 
               <div className="pt-6 border-t border-white/10">
                 <Button type="submit" disabled={isSubmitting} className="w-full h-14 text-lg font-bold rounded-xl shadow-[0_0_20px_rgba(0,180,255,0.2)] hover:shadow-[0_0_30px_rgba(0,180,255,0.4)] transition-all">
                   {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Confirming Booking...
-                    </>
+                    <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Confirming Booking...</>
                   ) : (
                     "Confirm Booking"
                   )}
@@ -339,6 +340,7 @@ export function BookingForm() {
         </div>
       </div>
 
+      {/* Success Dialog */}
       <Dialog open={!!successData} onOpenChange={() => setSuccessData(null)}>
         <DialogContent className="sm:max-w-md bg-card border-white/10 text-white">
           <DialogHeader>
@@ -350,7 +352,7 @@ export function BookingForm() {
               Thank you for choosing I-TUNES. Your booking has been successfully recorded.
             </DialogDescription>
           </DialogHeader>
-          
+
           {successData && (
             <div className="bg-background/50 rounded-lg p-4 my-4 border border-white/5 space-y-3">
               <div className="flex justify-between border-b border-white/10 pb-2">
@@ -363,11 +365,15 @@ export function BookingForm() {
               </div>
               <div className="flex justify-between border-b border-white/10 pb-2">
                 <span className="text-muted-foreground">Variant</span>
-                <span className="font-medium text-right max-w-[60%]">{successData.storage}, {successData.color}</span>
+                <span className="font-medium">{successData.storage} · {successData.color}</span>
+              </div>
+              <div className="flex justify-between border-b border-white/10 pb-2">
+                <span className="text-muted-foreground">Name</span>
+                <span className="font-medium">{successData.fullName}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Payment</span>
-                <span className="font-medium">{successData.paymentMethod === 'cod' ? 'On Delivery' : 'At Store'}</span>
+                <span className="font-medium">{successData.paymentMethod === "cod" ? "On Delivery" : "At Store"}</span>
               </div>
             </div>
           )}
@@ -375,7 +381,7 @@ export function BookingForm() {
           <DialogFooter className="flex-col sm:flex-col gap-3 sm:space-x-0">
             <Button className="w-full bg-[#25D366] hover:bg-[#20bd5a] text-white" asChild>
               <a href={generateWhatsAppLink()} target="_blank" rel="noopener noreferrer">
-                Share on WhatsApp
+                Confirm via WhatsApp
               </a>
             </Button>
             <Button variant="outline" className="w-full bg-transparent border-white/20 hover:bg-white/5 text-white" onClick={() => setSuccessData(null)}>
