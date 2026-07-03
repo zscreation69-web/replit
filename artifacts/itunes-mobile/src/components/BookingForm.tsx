@@ -23,8 +23,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { products } from "../data/products";
+import { useQuery } from "@tanstack/react-query";
+import { products as staticProducts } from "../data/products";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+
+async function fetchProducts() {
+  const res = await fetch("/api/products");
+  if (!res.ok) throw new Error("API unavailable");
+  return res.json();
+}
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Name must be at least 2 characters."),
@@ -46,6 +53,15 @@ const formSchema = z.object({
 export function BookingForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successData, setSuccessData] = useState<any>(null);
+
+  const { data: apiProducts } = useQuery({
+    queryKey: ["products"],
+    queryFn: fetchProducts,
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  const products = apiProducts ?? staticProducts;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
