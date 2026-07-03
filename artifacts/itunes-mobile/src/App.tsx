@@ -8,6 +8,7 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { Products } from "@/components/Products";
 import { BookingForm } from "@/components/BookingForm";
+import { AdminPanel } from "@/components/AdminPanel";
 
 function Splash() {
   return (
@@ -231,9 +232,9 @@ function Badge({ className, children, variant }: any) {
 
 export default function App() {
   const [loading, setLoading] = useState(true);
+  const [showAdmin, setShowAdmin] = useState(false);
 
   useEffect(() => {
-    // Disable scrolling while loading
     document.body.style.overflow = "hidden";
     const timer = setTimeout(() => {
       setLoading(false);
@@ -245,6 +246,12 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const toggle = () => setShowAdmin((v) => !v);
+    window.addEventListener("itunes:toggle-admin", toggle);
+    return () => window.removeEventListener("itunes:toggle-admin", toggle);
+  }, []);
+
   return (
     <div className="min-h-[100dvh] bg-background text-foreground overflow-x-hidden selection:bg-primary/30 selection:text-white">
       <AnimatePresence>
@@ -252,6 +259,8 @@ export default function App() {
       </AnimatePresence>
 
       <Navbar />
+
+      {showAdmin && <AdminPanel onClose={() => setShowAdmin(false)} />}
       
       <main className={loading ? 'opacity-0' : 'opacity-100 transition-opacity duration-1000'}>
         <Hero />

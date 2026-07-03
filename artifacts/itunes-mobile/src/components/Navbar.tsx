@@ -1,16 +1,28 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Menu, X, Smartphone, Search } from "lucide-react";
+import { Menu, X, Smartphone, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(() => !!localStorage.getItem("admin_token"));
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const onLogin = () => setIsAdmin(true);
+    const onLogout = () => setIsAdmin(false);
+    window.addEventListener("itunes:admin-login", onLogin);
+    window.addEventListener("itunes:admin-logout", onLogout);
+    return () => {
+      window.removeEventListener("itunes:admin-login", onLogin);
+      window.removeEventListener("itunes:admin-logout", onLogout);
+    };
   }, []);
 
   const navLinks = [
@@ -21,6 +33,11 @@ export function Navbar() {
     { name: "Book Now", href: "#book-now" },
     { name: "Contact", href: "#contact" },
   ];
+
+  function openAdmin() {
+    window.dispatchEvent(new Event("itunes:toggle-admin"));
+    setIsOpen(false);
+  }
 
   return (
     <nav
@@ -43,7 +60,7 @@ export function Navbar() {
           </div>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-6">
             <ul className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <li key={link.name}>
@@ -55,6 +72,18 @@ export function Navbar() {
                   </a>
                 </li>
               ))}
+              <li>
+                <button
+                  onClick={openAdmin}
+                  className={`text-sm font-medium transition-colors flex items-center gap-1.5 ${isAdmin ? "text-primary" : "text-foreground/60 hover:text-primary"}`}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload
+                  {isAdmin && (
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-400 ml-0.5" />
+                  )}
+                </button>
+              </li>
             </ul>
             <Button
               className="rounded-full shadow-[0_0_15px_rgba(0,180,255,0.3)] hover:shadow-[0_0_25px_rgba(0,180,255,0.5)] transition-all"
@@ -96,6 +125,15 @@ export function Navbar() {
                 </a>
               </li>
             ))}
+            <li>
+              <button
+                onClick={openAdmin}
+                className="text-base font-medium text-primary flex items-center gap-2 px-2"
+              >
+                <Upload className="w-4 h-4" />
+                Upload {isAdmin && <span className="text-xs text-green-400">(logged in)</span>}
+              </button>
+            </li>
           </ul>
         </motion.div>
       )}
