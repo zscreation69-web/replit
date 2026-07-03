@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Star, X, ChevronRight, Info, ShoppingCart, Camera } from "lucide-react";
+import { Search, Star, X, ChevronRight, Info, ShoppingCart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -148,26 +148,6 @@ export function Products() {
                     </Badge>
                   )}
                 </div>
-
-                {/* Admin photo change button */}
-                {isAdmin && (
-                  <label
-                    className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-yellow-500/80 hover:bg-yellow-500 flex items-center justify-center cursor-pointer transition-all"
-                    title="Change product photo"
-                  >
-                    <Camera className="w-4 h-4 text-black" />
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleAdminImageChange(product.id, f);
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                )}
 
                 {/* Card content */}
                 <div className="relative z-10 p-5 backdrop-blur-[2px]">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { SiApple, SiSamsung, SiOneplus, SiXiaomi, SiGoogle, SiMotorola } from "react-icons/si";
-import { Smartphone, CheckCircle, ShieldCheck, HeadphonesIcon, CreditCard, Award, MapPin, Mail, Phone, ArrowRight } from "lucide-react";
+import { Smartphone, CheckCircle, ShieldCheck, HeadphonesIcon, CreditCard, Award, MapPin, Phone, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -191,15 +191,15 @@ function Footer() {
             <ul className="space-y-4 text-sm text-muted-foreground">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary shrink-0" />
-                <span>123 Tech Boulevard, Silicon District, Cyber City, 400001</span>
+                <span>KSRTC Commercial Complex, Main Road, Puttur. D. K.</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-primary shrink-0" />
-                <span>+91 98765 43210</span>
+                <span>88846 07590</span>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-primary shrink-0" />
-                <span>hello@itunesmobile.com</span>
+                <Phone className="w-5 h-5 text-primary shrink-0" />
+                <span>80888 40567</span>
               </li>
             </ul>
           </div>
