@@ -152,7 +152,7 @@ export function BookingForm() {
       ``,
       `Please confirm my booking!`,
     ].filter(Boolean).join("\n");
-    return `https://wa.me/919611161376?text=${encodeURIComponent(lines)}`;
+    return `https://wa.me/918884607590?text=${encodeURIComponent(lines)}`;
   };
 
   const generateWhatsAppLink = () => {
