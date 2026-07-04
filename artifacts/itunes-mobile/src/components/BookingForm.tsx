@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
-import { products as staticProducts } from "../data/products";
+import { products as staticProducts, type Product } from "../data/products";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 async function fetchProducts() {
@@ -54,14 +54,14 @@ export function BookingForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successData, setSuccessData] = useState<any>(null);
 
-  const { data: apiProducts } = useQuery({
+  const { data: apiProducts } = useQuery<Product[]>({
     queryKey: ["products"],
     queryFn: fetchProducts,
     staleTime: 60_000,
     retry: 1,
   });
 
-  const products = apiProducts ?? staticProducts;
+  const products: Product[] = apiProducts ?? staticProducts;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -112,30 +112,52 @@ export function BookingForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    const bookingId = `IT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    setSuccessData({ ...values, bookingId, product: selectedProduct });
-    setIsSubmitting(false);
-    form.reset();
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...values,
+          productLabel: selectedProduct ? `${selectedProduct.brand} ${selectedProduct.model}` : "",
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to submit booking");
+      const created = await res.json();
+      setSuccessData({ ...values, bookingId: created.id, product: selectedProduct });
+      form.reset();
+
+      const whatsappLink = buildWhatsAppLink({ ...values, bookingId: created.id, product: selectedProduct });
+      window.open(whatsappLink, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      const bookingId = `IT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      setSuccessData({ ...values, bookingId, product: selectedProduct });
+      form.reset();
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
-  const generateWhatsAppLink = () => {
-    if (!successData) return "#";
+  const buildWhatsAppLink = (data: any) => {
     const lines = [
       `Hi I-TUNES! I've placed a booking on your website.`,
       ``,
-      `*Booking ID:* ${successData.bookingId}`,
-      `*Product:* ${successData.product?.brand} ${successData.product?.model}`,
-      `*Variant:* ${successData.storage}, ${successData.color}`,
-      `*Quantity:* ${successData.quantity}`,
-      `*Name:* ${successData.fullName}`,
-      `*Mobile:* ${successData.mobileNumber}`,
-      successData.address ? `*Address:* ${successData.address}` : null,
-      `*Payment:* ${successData.paymentMethod === "cod" ? "Cash on Delivery" : "Pay at Store"}`,
+      `*Booking ID:* ${data.bookingId}`,
+      `*Product:* ${data.product?.brand} ${data.product?.model}`,
+      `*Variant:* ${data.storage}, ${data.color}`,
+      `*Quantity:* ${data.quantity}`,
+      `*Name:* ${data.fullName}`,
+      `*Mobile:* ${data.mobileNumber}`,
+      data.address ? `*Address:* ${data.address}` : null,
+      `*Payment:* ${data.paymentMethod === "cod" ? "Cash on Delivery" : "Pay at Store"}`,
       ``,
       `Please confirm my booking!`,
     ].filter(Boolean).join("\n");
-    return `https://wa.me/919876543210?text=${encodeURIComponent(lines)}`;
+    return `https://wa.me/919611161376?text=${encodeURIComponent(lines)}`;
+  };
+
+  const generateWhatsAppLink = () => {
+    if (!successData) return "#";
+    return buildWhatsAppLink(successData);
   };
 
   return (

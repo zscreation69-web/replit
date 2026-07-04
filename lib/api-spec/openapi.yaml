@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: bookings
+    description: Booking operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /bookings:
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      description: Stores a device booking and syncs it to Google Sheets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewBooking"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +54,82 @@ components:
           type: string
       required:
         - status
+    NewBooking:
+      type: object
+      properties:
+        fullName:
+          type: string
+        mobileNumber:
+          type: string
+        whatsappNumber:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        productId:
+          type: string
+        productLabel:
+          type: string
+        color:
+          type: string
+        storage:
+          type: string
+        quantity:
+          type: integer
+        paymentMethod:
+          type: string
+        remarks:
+          type: string
+      required:
+        - fullName
+        - mobileNumber
+        - whatsappNumber
+        - productId
+        - color
+        - storage
+        - quantity
+        - paymentMethod
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        fullName:
+          type: string
+        mobileNumber:
+          type: string
+        whatsappNumber:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        productId:
+          type: string
+        productLabel:
+          type: string
+        color:
+          type: string
+        storage:
+          type: string
+        quantity:
+          type: integer
+        paymentMethod:
+          type: string
+        remarks:
+          type: string
+        sheetSynced:
+          type: boolean
+      required:
+        - id
+        - fullName
+        - mobileNumber
+        - whatsappNumber
+        - productId
+        - color
+        - storage
+        - quantity
+        - paymentMethod
+        - sheetSynced
 
