@@ -161,26 +161,26 @@ export function BookingForm() {
   };
 
   return (
-    <section id="book-now" className="py-20 relative bg-background">
+    <section id="book-now" className="py-12 sm:py-16 md:py-20 relative bg-background">
       <div className="container mx-auto px-4 md:px-6 max-w-4xl">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-5xl font-bold mb-4 text-white">Book Your Device</h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-3 sm:mb-4 text-white">Book Your Device</h2>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
             Reserve your premium smartphone today and pick it up from our store or get it delivered. No upfront payment required.
           </p>
         </div>
 
-        <div className="glass-card p-6 md:p-10 rounded-2xl relative overflow-hidden">
+        <div className="glass-card p-4 sm:p-6 md:p-10 rounded-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-primary/10 blur-[100px] rounded-full pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-[200px] h-[200px] bg-accent/10 blur-[80px] rounded-full pointer-events-none" />
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 relative z-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 sm:space-y-8 relative z-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
 
                 {/* Left — Personal Details */}
-                <div className="space-y-6">
-                  <h3 className="text-xl font-semibold border-b border-white/10 pb-2">Personal Details</h3>
+                <div className="space-y-5 sm:space-y-6">
+                  <h3 className="text-lg sm:text-xl font-semibold border-b border-white/10 pb-2">Personal Details</h3>
 
                   <FormField control={form.control} name="fullName" render={({ field }) => (
                     <FormItem>

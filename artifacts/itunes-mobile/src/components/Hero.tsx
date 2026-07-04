@@ -40,7 +40,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section id="home" className="relative h-[100dvh] w-full overflow-hidden bg-background flex items-center justify-center">
+    <section id="home" className="relative min-h-[100dvh] w-full overflow-hidden bg-background flex items-center justify-center py-24 md:py-0">
       {/* Background ambient glow */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/10 via-background to-background z-0" />
 
@@ -51,14 +51,14 @@ export function Hero() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8 }}
-          className="absolute inset-0 z-10 flex flex-col md:flex-row items-center justify-center container mx-auto px-4 md:px-6 pt-20"
+          className="relative md:absolute inset-0 z-10 flex flex-col md:flex-row items-center justify-center container mx-auto px-4 sm:px-6 md:pt-20"
         >
-          <div className="flex-1 text-center md:text-left space-y-6 z-20 mt-10 md:mt-0">
+          <div className="flex-1 text-center md:text-left space-y-3 sm:space-y-4 md:space-y-6 z-20 order-2 md:order-1">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="inline-block px-3 py-1 rounded-full glass border border-primary/30 text-primary text-xs font-bold tracking-widest uppercase mb-4"
+              className="inline-block px-3 py-1 rounded-full glass border border-primary/30 text-primary text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-1 sm:mb-4"
             >
               {slides[currentSlide].brand}
             </motion.div>
@@ -67,7 +67,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="text-5xl md:text-7xl font-bold tracking-tighter text-white"
+              className="text-3xl sm:text-4xl md:text-7xl font-bold tracking-tighter text-white leading-tight"
             >
               {slides[currentSlide].model}
             </motion.h1>
@@ -76,7 +76,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="text-lg md:text-2xl text-muted-foreground"
+              className="text-sm sm:text-base md:text-2xl text-muted-foreground"
             >
               {slides[currentSlide].tagline}
             </motion.p>
@@ -85,12 +85,12 @@ export function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="pt-4 flex flex-col sm:flex-row items-center gap-4 justify-center md:justify-start"
+              className="pt-2 sm:pt-4 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 justify-center md:justify-start"
             >
-              <div className="text-3xl font-bold text-gradient">{slides[currentSlide].price}</div>
+              <div className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient">{slides[currentSlide].price}</div>
               <Button
                 size="lg"
-                className="rounded-full px-8 text-base shadow-[0_0_20px_rgba(0,180,255,0.4)] hover:shadow-[0_0_30px_rgba(0,180,255,0.6)] transition-all ml-0 sm:ml-4"
+                className="rounded-full px-8 text-sm md:text-base shadow-[0_0_20px_rgba(0,180,255,0.4)] hover:shadow-[0_0_30px_rgba(0,180,255,0.6)] transition-all ml-0 sm:ml-4"
                 onClick={() => {
                   document.getElementById("book-now")?.scrollIntoView({ behavior: "smooth" });
                 }}
@@ -104,20 +104,20 @@ export function Hero() {
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2, duration: 0.8 }}
-            className="flex-1 flex justify-center items-center mt-12 md:mt-0 relative"
+            className="flex-1 flex justify-center items-center mb-4 md:mb-0 md:mt-0 relative order-1 md:order-2"
           >
             <div className="absolute inset-0 bg-primary/20 blur-[100px] rounded-full mix-blend-screen" />
             <img
               src={slides[currentSlide].image}
               alt={slides[currentSlide].model}
-              className="w-auto h-[40vh] md:h-[60vh] object-contain drop-shadow-2xl z-20 relative"
+              className="w-auto h-[24vh] sm:h-[30vh] md:h-[60vh] object-contain drop-shadow-2xl z-20 relative"
             />
           </motion.div>
         </motion.div>
       </AnimatePresence>
 
       {/* Slide Indicators */}
-      <div className="absolute bottom-10 left-0 right-0 flex justify-center gap-3 z-30">
+      <div className="absolute bottom-4 md:bottom-10 left-0 right-0 flex justify-center gap-3 z-30">
         {slides.map((_, index) => (
           <button
             key={index}

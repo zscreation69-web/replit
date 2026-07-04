@@ -77,13 +77,13 @@ export function Products() {
   }
 
   return (
-    <section id="phones" className="py-20 bg-background relative">
+    <section id="phones" className="py-12 sm:py-16 md:py-20 bg-background relative">
       <div className="container mx-auto px-4 md:px-6">
 
-        <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 sm:gap-6 mb-8 sm:mb-12">
           <div>
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">Our Collection</h2>
-            <p className="text-muted-foreground">Discover the finest smartphones engineered for excellence.</p>
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-2 sm:mb-4">Our Collection</h2>
+            <p className="text-sm sm:text-base text-muted-foreground">Discover the finest smartphones engineered for excellence.</p>
           </div>
 
           <div className="relative w-full md:w-80">
@@ -91,20 +91,20 @@ export function Products() {
             <input
               type="search"
               placeholder="Search brand or model..."
-              className="w-full bg-card/50 border border-white/10 rounded-full py-3 pl-10 pr-4 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all backdrop-blur-md"
+              className="w-full bg-card/50 border border-white/10 rounded-full py-2.5 sm:py-3 pl-10 pr-4 text-sm sm:text-base text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all backdrop-blur-md"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
         </div>
 
-        <Tabs defaultValue="Latest Launches" className="w-full mb-12" onValueChange={setActiveTab}>
+        <Tabs defaultValue="Latest Launches" className="w-full mb-8 sm:mb-12" onValueChange={setActiveTab}>
           <TabsList className="bg-card/50 border border-white/10 p-1 h-auto flex flex-wrap md:inline-flex rounded-xl">
             {categories.map((cat) => (
               <TabsTrigger
                 key={cat}
                 value={cat}
-                className="rounded-lg px-6 py-2.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all"
+                className="rounded-lg px-3 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-muted-foreground transition-all"
               >
                 {cat}
               </TabsTrigger>
@@ -114,7 +114,7 @@ export function Products() {
 
         <motion.div
           layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"
         >
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product, index) => (
@@ -125,7 +125,7 @@ export function Products() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_10px_40px_rgba(0,180,255,0.2)] min-h-[420px] flex flex-col justify-end"
+                className="group relative rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_10px_40px_rgba(0,180,255,0.2)] min-h-[260px] sm:min-h-[420px] flex flex-col justify-end"
               >
                 {/* Background image */}
                 <img
@@ -138,42 +138,42 @@ export function Products() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/10 group-hover:from-black/98 transition-all duration-300" />
 
                 {/* Top badges */}
-                <div className="absolute top-3 left-3 right-3 flex justify-between z-10">
-                  <Badge className="bg-primary/30 text-primary border-primary/30 backdrop-blur-md text-xs">
+                <div className="absolute top-2 sm:top-3 left-2 sm:left-3 right-2 sm:right-3 flex justify-between z-10">
+                  <Badge className="bg-primary/30 text-primary border-primary/30 backdrop-blur-md text-[10px] sm:text-xs px-1.5 sm:px-2.5">
                     {product.discount}% OFF
                   </Badge>
                   {product.availability !== "In Stock" && (
-                    <Badge variant="outline" className="border-orange-500/50 text-orange-400 bg-orange-500/10 backdrop-blur-md text-xs">
+                    <Badge variant="outline" className="border-orange-500/50 text-orange-400 bg-orange-500/10 backdrop-blur-md text-[10px] sm:text-xs px-1.5 sm:px-2.5">
                       {product.availability}
                     </Badge>
                   )}
                 </div>
 
                 {/* Card content */}
-                <div className="relative z-10 p-5 backdrop-blur-[2px]">
-                  <div className="flex items-center gap-1 mb-1">
-                    <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
-                    <span className="text-sm font-medium text-white">{product.rating}</span>
-                    <span className="text-xs text-white/50">({product.reviewCount})</span>
+                <div className="relative z-10 p-2.5 sm:p-5 backdrop-blur-[2px]">
+                  <div className="flex items-center gap-1 mb-0.5 sm:mb-1">
+                    <Star className="w-3 sm:w-3.5 h-3 sm:h-3.5 fill-yellow-400 text-yellow-400" />
+                    <span className="text-xs sm:text-sm font-medium text-white">{product.rating}</span>
+                    <span className="text-[10px] sm:text-xs text-white/50">({product.reviewCount})</span>
                   </div>
 
-                  <div className="text-xs text-primary font-bold uppercase tracking-widest mb-0.5">{product.brand}</div>
-                  <h3 className="text-lg font-bold text-white mb-2 line-clamp-1">{product.model}</h3>
+                  <div className="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-widest mb-0.5">{product.brand}</div>
+                  <h3 className="text-sm sm:text-lg font-bold text-white mb-1 sm:mb-2 line-clamp-1">{product.model}</h3>
 
-                  <div className="flex flex-wrap gap-1.5 mb-3">
+                  <div className="hidden sm:flex flex-wrap gap-1.5 mb-3">
                     <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">{product.ram}</span>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">{product.storage.split(",")[0]}</span>
                   </div>
 
-                  <div className="flex items-end justify-between mb-3">
+                  <div className="flex items-end justify-between mb-2 sm:mb-3">
                     <div>
-                      <div className="text-xs text-white/40 line-through">₹{product.originalPrice.toLocaleString("en-IN")}</div>
-                      <div className="text-xl font-bold text-gradient">₹{product.price.toLocaleString("en-IN")}</div>
+                      <div className="text-[10px] sm:text-xs text-white/40 line-through">₹{product.originalPrice.toLocaleString("en-IN")}</div>
+                      <div className="text-base sm:text-xl font-bold text-gradient">₹{product.price.toLocaleString("en-IN")}</div>
                     </div>
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="rounded-full bg-white/10 hover:bg-primary/20 hover:text-primary border border-white/15 backdrop-blur-md"
+                      className="hidden sm:inline-flex rounded-full bg-white/10 hover:bg-primary/20 hover:text-primary border border-white/15 backdrop-blur-md"
                       onClick={() => setSelectedProduct(product)}
                     >
                       <Info className="w-4 h-4" />
@@ -181,13 +181,13 @@ export function Products() {
                   </div>
 
                   <Button
-                    className="w-full h-10 font-bold rounded-xl bg-primary hover:bg-primary/80 text-white shadow-[0_0_15px_rgba(0,180,255,0.3)] hover:shadow-[0_0_25px_rgba(0,180,255,0.5)] transition-all"
+                    className="w-full h-8 sm:h-10 text-xs sm:text-sm font-bold rounded-lg sm:rounded-xl bg-primary hover:bg-primary/80 text-white shadow-[0_0_15px_rgba(0,180,255,0.3)] hover:shadow-[0_0_25px_rgba(0,180,255,0.5)] transition-all"
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent("itunes:book-product", { detail: { productId: product.id } }));
                       setTimeout(() => document.getElementById("book-now")?.scrollIntoView({ behavior: "smooth" }), 50);
                     }}
                   >
-                    <ShoppingCart className="w-4 h-4 mr-2" />
+                    <ShoppingCart className="w-3.5 sm:w-4 h-3.5 sm:h-4 mr-1.5 sm:mr-2" />
                     Buy Now
                   </Button>
                 </div>
