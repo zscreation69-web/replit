@@ -185,7 +185,7 @@ export function BookingForm() {
                   <FormField control={form.control} name="fullName" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Full Name <span className="text-destructive">*</span></FormLabel>
-                      <FormControl><Input placeholder="John Doe" className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
+                      <FormControl><Input placeholder="" className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -193,7 +193,7 @@ export function BookingForm() {
                   <FormField control={form.control} name="mobileNumber" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Mobile Number <span className="text-destructive">*</span></FormLabel>
-                      <FormControl><Input placeholder="9876543210" maxLength={10} className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
+                      <FormControl><Input placeholder="" maxLength={10} className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -212,7 +212,7 @@ export function BookingForm() {
                   <FormField control={form.control} name="whatsappNumber" render={({ field }) => (
                     <FormItem>
                       <FormLabel>WhatsApp Number <span className="text-destructive">*</span></FormLabel>
-                      <FormControl><Input placeholder="9876543210" maxLength={10} disabled={form.watch("sameAsMobile")} className="bg-background/50 border-white/10 focus:border-primary disabled:opacity-50" {...field} /></FormControl>
+                      <FormControl><Input placeholder="" maxLength={10} disabled={form.watch("sameAsMobile")} className="bg-background/50 border-white/10 focus:border-primary disabled:opacity-50" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -220,7 +220,7 @@ export function BookingForm() {
                   <FormField control={form.control} name="email" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Email Address</FormLabel>
-                      <FormControl><Input placeholder="john@example.com" type="email" className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
+                      <FormControl><Input placeholder="" type="email" className="bg-background/50 border-white/10 focus:border-primary" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
